@@ -1,51 +1,196 @@
 # MQTT Dashboard (Person D)
 
-This is the laptop-only dashboard for the MQTT demonstrator project.
+Web-Dashboard für den MQTT-Demonstrator. Es verbindet sich mit dem Mosquitto-Broker,
+zeigt alle eingehenden Nachrichten (`chat/#`) live im Browser an und kann selbst
+Nachrichten senden. Anzeige je Nachricht: Absender, Node, Topic und Uhrzeit.
 
-## What it does
+Diese Anleitung beschreibt das Starten auf dem **Raspberry Pi** (Terminal/SSH).
 
-- Connects to MQTT broker and subscribes to `chat/#`
-- Shows incoming messages live in browser
-- Lets you send messages from browser to MQTT
-- Displays sender, node, topic, and timestamp
+---
 
-## Setup
+## 1. Voraussetzungen
+
+Auf dem Pi müssen Git und Python 3 vorhanden sein (normalerweise schon installiert).
+Zur Sicherheit:
 
 ```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv python3-pip
+```
+
+---
+
+## 2. Projekt holen
+
+**Erstes Mal (Repo klonen):**
+
+```bash
+cd ~
+git clone https://github.com/uguryldz55/MQTT-Dashboard.git
+cd MQTT-Dashboard
+```
+
+**Später (neue Änderungen holen):**
+
+```bash
+cd ~/MQTT-Dashboard
+git pull
+```
+
+---
+
+## 3. Virtuelle Umgebung erstellen und Pakete installieren
+
+Die virtuelle Umgebung (`.venv`) wird auf dem Pi **neu** erstellt – nicht kopieren.
+
+```bash
+cd ~/MQTT-Dashboard
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Configure broker
+> Hinweis: Vor jedem Start muss die Umgebung aktiv sein:
+> `source .venv/bin/activate` (im Terminal erscheint dann `(.venv)`).
 
-1. Copy `.env.example` values to your shell environment.
-2. For Broker A test, set:
+---
+
+## 4. Konfiguration (Broker und Netzwerk)
+
+Das Dashboard wird über Umgebungsvariablen eingestellt – kein Code ändern nötig.
+
+**Fall A – Broker läuft auf demselben Pi:**
 
 ```bash
-export MQTT_BROKER_HOST="<IP_VON_PERSON_A>"
+export MQTT_BROKER_HOST="localhost"
 export MQTT_BROKER_PORT="1883"
+export APP_HOST="0.0.0.0"
+export APP_PORT="5000"
 ```
 
-Optional if broker has auth:
+**Fall B – Broker läuft auf einem anderen Pi/Gerät:**
 
 ```bash
-export MQTT_USERNAME="..."
-export MQTT_PASSWORD="..."
+export MQTT_BROKER_HOST="<IP-DES-BROKERS>"
+export MQTT_BROKER_PORT="1883"
+export APP_HOST="0.0.0.0"
+export APP_PORT="5000"
 ```
 
-## Run
+**Wichtig:**
+- `APP_HOST="0.0.0.0"` ist nötig, damit **andere Geräte** (Laptop, Handy) das
+  Dashboard im Browser erreichen können.
+- Falls der Broker Benutzername/Passwort verlangt, zusätzlich setzen:
+
+  ```bash
+  export MQTT_USERNAME="..."
+  export MQTT_PASSWORD="..."
+  ```
+
+> Hinweis zum Broker: Mosquitto muss Verbindungen aus dem Netzwerk erlauben.
+> In `/etc/mosquitto/conf.d/` sollte stehen:
+> ```
+> listener 1883 0.0.0.0
+> allow_anonymous true
+> ```
+> Danach: `sudo systemctl restart mosquitto`
+
+---
+
+## 5. Dashboard starten
 
 ```bash
 python dashboard.py
 ```
 
-Open `http://127.0.0.1:5000`.
+Erfolgsmeldung im Terminal:
 
-## Useful quick test (local broker)
+```
+[MQTT] Connected to localhost:1883
+[MQTT] Subscribed to topic 'chat/#'
+```
 
-If you have a local mosquitto broker:
+---
+
+## 6. Dashboard im Browser öffnen
+
+- Auf dem Pi selbst: `http://localhost:5000`
+- Von einem anderen Gerät im selben Netzwerk: `http://<IP-DES-PI>:5000`
+
+Die IP des Pi anzeigen:
 
 ```bash
-mosquitto_pub -h localhost -t chat/msg -m '{"sender":"test","node":"node-x","message":"hello from cli","timestamp":"2026-01-01T12:00:00Z"}'
+hostname -I
 ```
+
+Beenden: im Terminal `Strg + C`.
+
+---
+
+## 7. Schnelltest (ohne LoRa)
+
+In einem zweiten Terminal eine Testnachricht senden – sie muss sofort im
+Dashboard erscheinen:
+
+```bash
+mosquitto_pub -h localhost -t chat/msg -m '{"sender":"test","node":"node-1","message":"Hallo vom Pi","timestamp":"2026-01-01T12:00:00Z"}'
+```
+
+---
+
+## 8. Optional: Dauerhaft laufen lassen (Autostart per systemd)
+
+Damit das Dashboard nach Neustart automatisch läuft und nicht beim Schließen
+der SSH-Sitzung stoppt.
+
+Service-Datei anlegen:
+
+```bash
+sudo nano /etc/systemd/system/dashboard.service
+```
+
+Inhalt (Benutzernamen ggf. anpassen, hier `pi`):
+
+```ini
+[Unit]
+Description=MQTT Dashboard
+After=network.target
+
+[Service]
+WorkingDirectory=/home/pi/MQTT-Dashboard
+Environment=MQTT_BROKER_HOST=localhost
+Environment=MQTT_BROKER_PORT=1883
+Environment=APP_HOST=0.0.0.0
+Environment=APP_PORT=5000
+ExecStart=/home/pi/MQTT-Dashboard/.venv/bin/python dashboard.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Aktivieren und starten:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now dashboard
+```
+
+Status/Logs prüfen:
+
+```bash
+sudo systemctl status dashboard
+journalctl -u dashboard -f
+```
+
+---
+
+## 9. Problembehebung
+
+| Problem | Lösung |
+|---|---|
+| Status bleibt „Offline / Verbinde neu“ | Broker-IP prüfen; läuft Mosquitto? (`sudo systemctl status mosquitto`) |
+| „Connection refused“ | Mosquitto-Listener auf `0.0.0.0` setzen (siehe Abschnitt 4) |
+| Anderes Gerät erreicht Seite nicht | `APP_HOST=0.0.0.0` gesetzt? Richtige Pi-IP benutzt? Firewall/Netzwerk prüfen |
+| Keine Nachrichten sichtbar | Topic prüfen: sendet die Bridge wirklich auf `chat/...`? |
+| `command not found: python` | `source .venv/bin/activate` ausführen oder `python3` benutzen |
