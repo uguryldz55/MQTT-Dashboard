@@ -5,8 +5,14 @@ from datetime import datetime, timezone
 from threading import Lock
 
 import paho.mqtt.client as mqtt
+from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_socketio import SocketIO
+
+# Liest eine vorhandene .env-Datei ein und stellt deren Werte als
+# Umgebungsvariablen bereit. So kann die Konfiguration (Broker-IP usw.)
+# einfach in einer .env-Datei gepflegt werden, ohne Code zu aendern.
+load_dotenv()
 
 
 # Liefert die aktuelle Uhrzeit als ISO-String in UTC (z. B. fuer Zeitstempel).

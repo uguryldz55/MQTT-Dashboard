@@ -57,35 +57,38 @@ pip install -r requirements.txt
 
 ## 4. Konfiguration (Broker und Netzwerk)
 
-Das Dashboard wird über Umgebungsvariablen eingestellt – kein Code ändern nötig.
-
-**Fall A – Broker läuft auf demselben Pi:**
-
-```bash
-export MQTT_BROKER_HOST="localhost"
-export MQTT_BROKER_PORT="1883"
-export APP_HOST="0.0.0.0"
-export APP_PORT="5000"
-```
-
-**Fall B – Broker läuft auf einem anderen Pi/Gerät:**
+Das Dashboard wird über eine `.env`-Datei eingestellt – kein Code ändern nötig.
+Die Vorlage `.env.example` einmal kopieren und anpassen:
 
 ```bash
-export MQTT_BROKER_HOST="<IP-DES-BROKERS>"
-export MQTT_BROKER_PORT="1883"
-export APP_HOST="0.0.0.0"
-export APP_PORT="5000"
+cp .env.example .env
+nano .env
 ```
+
+In der `.env` die wichtigen Werte setzen:
+
+```bash
+# Broker läuft auf demselben Pi:
+MQTT_BROKER_HOST=localhost
+# ODER Broker läuft auf einem anderen Pi/Gerät:
+# MQTT_BROKER_HOST=<IP-DES-BROKERS>
+
+MQTT_BROKER_PORT=1883
+APP_HOST=0.0.0.0
+APP_PORT=5000
+
+# Nur falls der Broker Benutzername/Passwort verlangt:
+# MQTT_USERNAME=...
+# MQTT_PASSWORD=...
+```
+
+Speichern in `nano`: `Strg + O`, `Enter`, dann `Strg + X`.
 
 **Wichtig:**
-- `APP_HOST="0.0.0.0"` ist nötig, damit **andere Geräte** (Laptop, Handy) das
+- `APP_HOST=0.0.0.0` ist nötig, damit **andere Geräte** (Laptop, Handy) das
   Dashboard im Browser erreichen können.
-- Falls der Broker Benutzername/Passwort verlangt, zusätzlich setzen:
-
-  ```bash
-  export MQTT_USERNAME="..."
-  export MQTT_PASSWORD="..."
-  ```
+- Die `.env`-Datei wird **nicht** zu GitHub hochgeladen (sie steht in `.gitignore`),
+  jeder pflegt seine eigene.
 
 > Hinweis zum Broker: Mosquitto muss Verbindungen aus dem Netzwerk erlauben.
 > In `/etc/mosquitto/conf.d/` sollte stehen:
