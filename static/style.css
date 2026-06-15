@@ -1,0 +1,320 @@
+/* Box-Modell vereinheitlichen: Padding/Border zaehlen zur Breite dazu. */
+* {
+  box-sizing: border-box;
+}
+
+/* Zentrale Farb- und Stilvariablen (Design-Tokens) fuer das ganze Dashboard. */
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --radius: 12px;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+/* Grundlayout der Seite: Schriftart, Hintergrund, Textfarbe. */
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  background: radial-gradient(circle at top, #ffffff 0%, var(--bg) 52%);
+  color: var(--text);
+}
+
+/* Zentrierter Inhaltsbereich mit maximaler Breite. */
+.container {
+  max-width: 900px;
+  margin: 2.5rem auto;
+  padding: 0 1rem 2.5rem;
+}
+
+/* Ueberschriften und kleine Hinweistexte. */
+h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+
+.sub-meta {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Kopfleiste: Titel und rechte Statusanzeige nebeneinander. */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Verbindungsanzeige (Pille) mit farbigem Punkt und weichen Uebergaengen. */
+.connection-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.42rem 0.7rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.84rem;
+  box-shadow: var(--shadow);
+  transition: border-color 220ms ease, color 220ms ease, background-color 220ms ease;
+}
+
+.connection-indicator .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #94a3b8;
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+/* Status "verbunden": gruener Punkt. */
+.connection-indicator.status-connected {
+  border-color: rgba(22, 163, 74, 0.3);
+  color: #166534;
+}
+
+.connection-indicator.status-connected .dot {
+  background: var(--success);
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15);
+}
+
+/* Status "verbinde neu": blauer, pulsierender Punkt. */
+.connection-indicator.status-reconnecting {
+  border-color: rgba(37, 99, 235, 0.3);
+  color: #1d4ed8;
+}
+
+.connection-indicator.status-reconnecting .dot {
+  background: var(--accent);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Status "offline": roter Punkt. */
+.connection-indicator.status-offline {
+  border-color: rgba(220, 38, 38, 0.28);
+  color: #991b1b;
+}
+
+.connection-indicator.status-offline .dot {
+  background: var(--danger);
+}
+
+/* Anzeige der Broker-Adresse als kleine Pille. */
+.broker-badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.45rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow);
+}
+
+/* Karten-Container fuer die einzelnen Bereiche (Senden, Nachrichten). */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  margin-top: 1rem;
+  box-shadow: var(--shadow);
+  animation: fadeInUp 400ms ease both;
+}
+
+h2 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* Formular als Raster mit gleichmaessigen Abstaenden. */
+form {
+  display: grid;
+  gap: 0.55rem;
+}
+
+/* Gemeinsames Aussehen von Eingabefeldern und Button. */
+input,
+textarea,
+button {
+  font: inherit;
+  padding: 0.65rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+input,
+textarea {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+/* Hervorhebung des aktiven (fokussierten) Eingabefelds. */
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+/* Sende-Button mit Farbverlauf. */
+button {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  width: fit-content;
+  min-width: 110px;
+}
+
+/* Kleine Bewegungs-/Schatteneffekte beim Hovern und Klicken. */
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Deaktivierter Button (z. B. waehrend des Sendens). */
+button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Statuszeile unter dem Formular (Erfolg/Fehler/neutral). */
+#send-status {
+  min-height: 1.2rem;
+  margin-top: 0.45rem;
+  font-size: 0.9rem;
+  transition: color 220ms ease, opacity 220ms ease;
+  opacity: 0.95;
+}
+
+.status-neutral {
+  color: var(--muted);
+}
+
+.status-success {
+  color: var(--success);
+}
+
+.status-error {
+  color: var(--danger);
+}
+
+/* Liste der Nachrichten als Raster. */
+#messages {
+  display: grid;
+  gap: 0.65rem;
+}
+
+/* Einzelne Nachrichtenkarte mit Einblend-Animation. */
+.message {
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  padding: 0.75rem;
+  border-radius: 10px;
+  animation: messageIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.message:hover {
+  transform: translateY(-1px);
+  border-color: #cbd5e1;
+}
+
+/* Kopfzeile einer Nachricht (Absender, Node, Topic, Zeit). */
+.message .head {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 0.38rem;
+}
+
+/* Nachrichtentext; Zeilenumbrueche werden beibehalten. */
+.message .body {
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+
+/* Animationen: Nachricht einblenden, Karte einblenden, Punkt pulsieren. */
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.75;
+  }
+}
+
+/* Anpassung fuer kleine Bildschirme (Smartphone): Elemente untereinander. */
+@media (max-width: 640px) {
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  button {
+    width: 100%;
+  }
+}

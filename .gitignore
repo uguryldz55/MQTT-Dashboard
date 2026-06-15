@@ -1,0 +1,27 @@
+# Virtuelle Python-Umgebung (wird auf jedem Rechner neu erstellt)
+.venv/
+venv/
+env/
+
+# Python-Cache und kompilierte Dateien
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Echte Konfiguration mit Zugangsdaten NICHT hochladen (.env.example bleibt drin)
+.env
+
+# Logdateien
+*.log
+
+# Editor-/IDE-Dateien
+.vscode/
+.idea/
+
+# Betriebssystem-Dateien
+.DS_Store
+Thumbs.db
+
+# documentation
+MQTT Projektplan v2.pdf
+MQTT.pdf

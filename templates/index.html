@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MQTT-Dashboard - Person D</title>
+    <!-- Eigene Stylesheet-Datei einbinden -->
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <!-- Kopfbereich: Titel links, Verbindungsstatus + Broker-Adresse rechts -->
+      <header class="topbar">
+        <div>
+          <h1>MQTT Dashboard</h1>
+          <p class="meta">Live-Nachrichtenmonitor mit Senden-Funktion</p>
+        </div>
+        <div class="topbar-right">
+          <!-- Verbindungsanzeige: Punkt + Text, Farbe per JavaScript gesteuert -->
+          <div id="connection-indicator" class="connection-indicator status-offline">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="connection-text">Offline</span>
+          </div>
+          <!-- Broker-Adresse aus der Server-Konfiguration (Flask-Platzhalter) -->
+          <div class="broker-badge">
+            <span>{{ broker_host }}:{{ broker_port }}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Karte: Formular zum Senden einer neuen Nachricht -->
+      <section class="card">
+        <h2>Nachricht senden</h2>
+        <!-- Anzeige der abonnierten und gesendeten Topics (aus der Konfiguration) -->
+        <p class="sub-meta">
+          Abonniert <strong>{{ topic_sub }}</strong>, sendet auf <strong>{{ topic_pub }}</strong>
+        </p>
+        <form id="send-form">
+          <!-- Absendername, vorbelegt aus der Konfiguration -->
+          <label for="sender">Absender</label>
+          <input id="sender" name="sender" value="{{ sender_name }}" />
+
+          <!-- Node-Bezeichnung der Nachricht -->
+          <label for="node">Node</label>
+          <input id="node" name="node" value="dashboard" />
+
+          <!-- Eigentlicher Nachrichtentext -->
+          <label for="message">Nachricht</label>
+          <textarea id="message" name="message" rows="3" placeholder="Nachricht eingeben..."></textarea>
+
+          <button id="send-button" type="submit">Senden</button>
+        </form>
+        <!-- Statuszeile fuer Erfolg-/Fehlermeldungen beim Senden -->
+        <p id="send-status" class="status-neutral"></p>
+      </section>
+
+      <!-- Karte: Liste der live eingehenden Nachrichten (per JavaScript gefuellt) -->
+      <section class="card">
+        <h2>Live-Nachrichten</h2>
+        <div id="messages"></div>
+      </section>
+    </main>
+
+    <!-- SocketIO-Bibliothek fuer die Echtzeit-Verbindung -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <!-- Eigene Logik des Dashboards -->
+    <script src="/static/app.js"></script>
+  </body>
+</html>
