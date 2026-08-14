@@ -25,6 +25,10 @@
           <div class="broker-badge">
             <span>{{ broker_host }}:{{ broker_port }}</span>
           </div>
+          <!-- Demo-Modus: grosse Schrift/aufgeraeumte Ansicht fuer den Beamer -->
+          <button id="demo-toggle" type="button" class="ghost-button" title="Grosse Schrift fuer den Beamer">
+            🖥 Demo-Modus
+          </button>
         </div>
       </header>
 
@@ -56,7 +60,33 @@
 
       <!-- Karte: Liste der live eingehenden Nachrichten (per JavaScript gefuellt) -->
       <section class="card">
-        <h2>Live-Nachrichten</h2>
+        <!-- Kopfzeile der Nachrichten-Karte: Titel + Live-Statistiken -->
+        <div class="messages-header">
+          <h2>Live-Nachrichten</h2>
+          <div class="stats">
+            <!-- Live-Zaehler: Anzahl empfangener Nachrichten -->
+            <span class="stat-badge" title="Empfangene Nachrichten">
+              📨 <strong id="message-count">0</strong>
+            </span>
+            <!-- Anzahl aktiver/zuletzt gesehener Nodes -->
+            <span class="stat-badge" title="Zuletzt gesehene Nodes">
+              🔌 <strong id="node-count">0</strong> Nodes
+            </span>
+          </div>
+        </div>
+
+        <!-- Bedienleiste: Filter nach Node + Nachrichtenliste leeren -->
+        <div class="messages-toolbar">
+          <label for="node-filter" class="toolbar-label">Filter:</label>
+          <select id="node-filter">
+            <option value="">Alle Nodes</option>
+          </select>
+          <button id="clear-button" type="button" class="ghost-button">🗑 Leeren</button>
+        </div>
+
+        <!-- Chips der zuletzt gesehenen Nodes (farblich passend zu den Nachrichten) -->
+        <div id="active-nodes" class="active-nodes"></div>
+
         <div id="messages"></div>
       </section>
     </main>

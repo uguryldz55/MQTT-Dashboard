@@ -1,0 +1,27 @@
+Zeit,Sender,Node,Topic,Nachricht
+2026-07-10T08:15:22.140974+00:00,Person-D-Dashboard,dashboard,htw/mqtt/chat,Hallo World!
+2026-07-10T08:19:41.103836+00:00,Person-D-Dashboard,dashboard,htw/mqtt/chat,Projekt läuft...
+2026-07-10T08:23:48.592757+00:00,Person-D-Dashboard,dashboard,htw/mqtt/chat,hi
+2026-07-10T08:23:55.216294+00:00,terminal,node-1,htw/mqtt/chat,Hallo vom Terminal!
+2026-07-10T08:30:41.036381+00:00,unknown,unknown,htw/mqtt/chat,Hallo Dashboard von Waleed
+2026-07-10T08:31:38.574054+00:00,unknown,unknown,htw/mqtt/chat,Hallo Dashboard von Waleed
+2026-07-10T08:37:24.241840+00:00,unknown,node-1,htw/mqtt/chat,"{sender:Waleed,node:node-1,message:Hallo Dashboard-MQTT�}"
+2026-07-10T08:38:36.698172+00:00,unknown,unknown,htw/mqtt/chat,Hallo von Majd
+2026-07-10T08:39:11.048756+00:00,waleed,dashboard,htw/mqtt/chat,hi
+2026-07-10T08:40:41.898444+00:00,Waleed,node-1,htw/mqtt/chat,Hallo Dashboard von Waleed
+2026-07-10T08:41:28.418283+00:00,Waleed,node-1,htw/mqtt/chat,Hallo Dashboard von Waleed
+2026-07-10T08:44:08.143867+00:00,Majd Alkahwaji,dashboard,htw/mqtt/chat,Hallo
+2026-07-10T08:45:30.368620+00:00,waleed,dashboard,htw/mqtt/chat,ich waleed
+2026-07-24T14:30:33.003912+00:00,Majd,node-2,htw/mqtt/chat,ich bin Majd
+2026-07-24T14:30:39.330913+00:00,Waleed,node-1,htw/mqtt/chat,Hallo Dashboard von Waleed
+2026-07-24T14:30:49.663795+00:00,Majd,node-2,htw/mqtt/chat,ich bin Majd
+2026-07-24T14:30:58.277462+00:00,Waleed,node-1,htw/mqtt/chat,Hallo ich bin  Waleed
+2026-07-24T14:31:01.837265+00:00,Majd,node-2,htw/mqtt/chat,ich bin Majd
+2026-07-24T14:31:11.168237+00:00,Waleed,node-1,htw/mqtt/chat,Hallo ich bin  Waleed
+2026-07-24T14:31:12.103843+00:00,Majd,node-2,htw/mqtt/chat,ich bin Majd
+2026-07-24T14:31:13.210039+00:00,Waleed,node-1,htw/mqtt/chat,Hallo ich bin  Waleed
+2026-07-24T14:36:06.127853+00:00,Person-D-Dashboard,ugur,htw/mqtt/chat,Projekt läuft...
+2026-07-24T14:36:32.629750+00:00,waleed,waleed,htw/mqtt/chat,hallo ich bin waleed
+2026-07-24T14:36:34.981715+00:00,Majd,Majd,htw/mqtt/chat,Hallo ich bin Majd
+2026-07-24T14:36:56.494956+00:00,waleed,waleed,htw/mqtt/chat,hi wie gehts
+2026-07-24T14:37:13.891551+00:00,Majd,Majd,htw/mqtt/chat,hallo wie geht es

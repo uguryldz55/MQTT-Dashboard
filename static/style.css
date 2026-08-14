@@ -302,6 +302,174 @@ button:disabled {
   }
 }
 
+/* ---------- Demo-Features: Zaehler, Nodes, Filter, Buttons ---------- */
+
+/* Sekundaerer, dezenter Button (Demo-Modus, Leeren) neben dem Hauptbutton. */
+.ghost-button {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.42rem 0.7rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  min-width: 0;
+  width: auto;
+  box-shadow: var(--shadow);
+}
+
+.ghost-button:hover {
+  color: var(--text);
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+/* Aktiver Demo-Modus-Button wird farblich hervorgehoben. */
+.ghost-button.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Kopfzeile der Nachrichten-Karte: Titel links, Statistiken rechts. */
+.messages-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.messages-header h2 {
+  margin-bottom: 0;
+}
+
+.stats {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Live-Zaehler-Pillen (Nachrichten, Nodes). */
+.stat-badge {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.stat-badge strong {
+  color: var(--text);
+}
+
+/* Bedienleiste: Node-Filter + Leeren-Button. */
+.messages-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.7rem 0 0.4rem;
+}
+
+.toolbar-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.messages-toolbar select {
+  padding: 0.4rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.messages-toolbar .ghost-button {
+  margin-left: auto;
+}
+
+/* Farbige Chips der zuletzt gesehenen Nodes. */
+.active-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
+.active-nodes:empty {
+  display: none;
+}
+
+.node-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  color: var(--node-color, var(--muted));
+  border: 1px solid var(--node-color, var(--border));
+  background: color-mix(in srgb, var(--node-color, #94a3b8) 10%, transparent);
+}
+
+.node-chip::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--node-color, #94a3b8);
+}
+
+/* Farbiger Punkt vor der Nachrichten-Kopfzeile (Node-Farbe). */
+.node-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  background: var(--node-color, #94a3b8);
+}
+
+/* Farbiger linker Rand je Nachricht, passend zum Node. */
+.message {
+  border-left: 4px solid var(--node-color, var(--border));
+}
+
+/* ---------- Demo-Modus (Beamer): grosse Schrift, hoher Kontrast ---------- */
+body.demo-mode {
+  --muted: #334155; /* dunkler = hoeherer Kontrast fuer den Projektor */
+}
+
+body.demo-mode .container {
+  max-width: 1200px;
+}
+
+body.demo-mode h1 {
+  font-size: 2.3rem;
+}
+
+body.demo-mode .message .head {
+  font-size: 1.05rem;
+}
+
+body.demo-mode .message .body {
+  font-size: 1.55rem;
+  line-height: 1.5;
+}
+
+body.demo-mode .message {
+  border-left-width: 6px;
+  padding: 1rem 1.1rem;
+}
+
+body.demo-mode .stat-badge {
+  font-size: 1rem;
+}
+
 /* Anpassung fuer kleine Bildschirme (Smartphone): Elemente untereinander. */
 @media (max-width: 640px) {
   .topbar {

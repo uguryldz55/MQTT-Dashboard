@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 import re
@@ -33,6 +34,9 @@ class DashboardConfig:
     MQTT_TOPIC_PUB = os.getenv("MQTT_TOPIC_PUB", "chat/msg")        # Topic, auf das wir senden
     MQTT_CLIENT_ID = os.getenv("MQTT_CLIENT_ID", "dashboard-client-d")
     DASHBOARD_SENDER_NAME = os.getenv("DASHBOARD_SENDER_NAME", "Person-D-Dashboard")
+    # Protokoll aller eingehenden Nachrichten als CSV (Nachweis fuer die Praesentation).
+    MESSAGE_LOG_ENABLED = os.getenv("MESSAGE_LOG_ENABLED", "true").lower() == "true"
+    MESSAGE_LOG_FILE = os.getenv("MESSAGE_LOG_FILE", "messages_log.csv")
     APP_HOST = os.getenv("APP_HOST", "127.0.0.1")                   # Adresse, auf der der Webserver laeuft
     APP_PORT = int(os.getenv("APP_PORT", "5000"))                  # Port des Webservers
     APP_DEBUG = os.getenv("APP_DEBUG", "true").lower() == "true"
@@ -53,6 +57,32 @@ messages_lock = Lock()
 MAX_MESSAGES = 200          # mehr als 200 Nachrichten werden nicht aufbewahrt
 mqtt_status = "offline"     # aktueller Verbindungsstatus zum Broker
 mqtt_status_lock = Lock()
+log_lock = Lock()           # schuetzt das Schreiben in die CSV-Logdatei
+
+
+# Haengt eine eingehende Nachricht an die CSV-Logdatei an.
+# Spalten: Zeit, Sender, Node, Topic, Nachricht (Nachweis fuer die Praesentation).
+def log_message_to_csv(message: dict) -> None:
+    if not config.MESSAGE_LOG_ENABLED:
+        return
+    try:
+        with log_lock:
+            # Existiert die Datei noch nicht, zuerst die Kopfzeile schreiben.
+            file_exists = os.path.exists(config.MESSAGE_LOG_FILE)
+            with open(config.MESSAGE_LOG_FILE, "a", newline="", encoding="utf-8") as f:
+                writer = csv.writer(f)
+                if not file_exists:
+                    writer.writerow(["Zeit", "Sender", "Node", "Topic", "Nachricht"])
+                writer.writerow([
+                    message.get("received_at", ""),
+                    message.get("sender", ""),
+                    message.get("node", ""),
+                    message.get("topic", ""),
+                    message.get("message", ""),
+                ])
+    except OSError as exc:
+        # Ein Schreibfehler darf das Dashboard nicht zum Absturz bringen.
+        print(f"[LOG] CSV-Log fehlgeschlagen: {exc}")
 
 
 # Setzt den Broker-Verbindungsstatus und meldet ihn sofort an alle Browser.
@@ -76,6 +106,9 @@ def push_message(message: dict) -> None:
         # Aelteste Nachricht entfernen, damit die Liste nicht unbegrenzt waechst.
         if len(messages) > MAX_MESSAGES:
             messages.pop(0)
+
+    # Nachricht zusaetzlich in die CSV-Logdatei schreiben (Beleg fuer Praesentation).
+    log_message_to_csv(message)
 
     # "mqtt_message"-Event an alle verbundenen Browser senden (Live-Anzeige).
     socketio.emit("mqtt_message", message)
@@ -163,7 +196,8 @@ def build_mqtt_client() -> mqtt.Client:
             print(f"[MQTT] Failed to connect. reason_code={reason_code}")
 
     # Wird aufgerufen, wenn die Verbindung zum Broker abbricht.
-    def on_disconnect(_client, _userdata, reason_code, _properties=None):
+    # Signatur der paho-mqtt-2.x-API (VERSION2): inkl. disconnect_flags.
+    def on_disconnect(_client, _userdata, _disconnect_flags, reason_code, _properties=None):
         if reason_code == 0:
             set_mqtt_status("offline")        # sauber getrennt
         else:
